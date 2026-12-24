@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vägen till Betlehem</title>
+<meta name="claude:search" content="Ett julquiz på svenska med kristet tema för familjen. Två till åtta namngivna spelare turas om på samma skärm, svarar på frågor om julevangeliet, Jesu liv och hela Bibeln, från Moseböckerna till Uppenbarelseboken och vandrar med lyktor genom en snöig 3D-natt mot stallet i Betlehem. Vinnaren väljer ett paket med ett pris. Frågesport, trivia, sällskapsspel.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Grenze+Gotisch:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0b1020;--glass:rgba(17,17,34,.74);--line:rgba(255,236,206,.15);--ink:#fdf3e3;--dim:#c9bdb8;--gold:#ffcb6b;--wine:#a3263a;--good:#8fd3a4;--bad:#ff9a8a;--e:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:linear-gradient(#070b1a,#1b1a38 45%,#5b2b40 72%,#1a1424);color:var(--ink);font:16px/1.5 Figtree,"Segoe UI",sans-serif}
+h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:600;line-height:1;margin:0;text-wrap:balance}
+p{margin:0}button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;transition:transform .25s var(--e),background .25s,opacity .25s,border-color .25s}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden}
+#app.rot{transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+#c{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s;touch-action:none}
+#c.on{opacity:1}
+#tag{position:fixed;left:0;top:0;padding:4px 12px;border-radius:99px;background:rgba(12,12,28,.72);border:1px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
+#top{position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px auto;display:flex;gap:8px;align-items:flex-start;z-index:3}
+#top>button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(12,12,28,.6);display:grid;place-items:center}
+#top>[hidden]{display:none}
+#top svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#chips{flex:1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:6px}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:rgba(12,12,28,.6);border:1px solid transparent;font-size:14px;font-variant-numeric:tabular-nums;max-width:112px}
+.chip b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.now{border-color:var(--gold)}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+</style>
+<div id="app">
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="tag"></div>
+<div id="top">
+  <button id="quit" aria-label="Avsluta spelet" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="chips"></div>
+  <button id="turn" aria-label="Vänd spelet"><svg viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10.500" rx="2"/><path d="M12 3.500h3.500a3 3 0 013 3M16 4.500l2.500 2.500L21 4.500"/></svg></button>
+  <button id="snd" aria-label="Ljud av eller på"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="wav" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+</div>
+<style>
+#panel{position:fixed;z-index:2;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:calc(var(--H,100dvh) - 90px);overflow-y:auto;overscroll-behavior:contain;padding:20px;border-radius:28px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,240,215,.12)}
+#panel.bare{background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#panel>*{animation:in .55s var(--e) both}
+#panel>:nth-child(2){animation-delay:.06s}#panel>:nth-child(3){animation-delay:.12s}#panel>:nth-child(n+4){animation-delay:.18s}
+#panel.still>*{animation:none}
+@keyframes in{from{opacity:0;transform:translateY(16px)}}
+#panel h1{font-size:clamp(50px,15vw,76px);text-align:center;text-shadow:0 2px 30px rgba(0,0,0,.7)}
+#panel h2{font-size:34px}
+.lead{text-align:center;margin:12px auto 24px;max-width:32ch;text-shadow:0 1px 12px #000}
+.ver{text-align:center;font-size:13px;color:var(--dim);margin-top:10px}
+.short .ver{margin-top:4px}
+.sub{color:var(--dim);margin-top:6px}
+.go{display:block;width:100%;min-height:56px;margin-top:16px;border:0;border-radius:20px;background:linear-gradient(#ffdc94,#f4ac45);color:#33170a;font-weight:700;font-size:18px;box-shadow:0 8px 30px rgba(255,180,80,.32),inset 0 1px 0 rgba(255,255,255,.6)}
+.go:disabled{opacity:.4;box-shadow:none}
+.alt{display:block;width:100%;min-height:48px;margin-top:8px;border:1px solid var(--line);border-radius:18px;background:rgba(255,240,215,.07);font-weight:600}
+.lab{font-weight:600;margin:20px 0 8px}
+.pl{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+input{width:100%;height:48px;padding:0 14px;border-radius:15px;border:1px solid var(--line);background:rgba(255,240,215,.08);font-size:16px}
+input::placeholder{color:#a99da3}
+.pl .lv{flex:none;width:92px;height:48px;border-radius:15px;border:1px solid var(--line);background:rgba(255,240,215,.08);font-weight:600;font-size:15px}
+.pl .rm{flex:none;width:44px;height:48px;border:0;background:none;font-size:24px;color:var(--dim)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:17px;background:rgba(0,0,0,.28)}
+.seg button{flex:1;min-height:44px;border:0;border-radius:13px;background:none;font-weight:600;font-size:15px}
+.seg .on{background:rgba(255,203,107,.22);color:var(--gold)}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:14px}
+.qt{font-size:21px;line-height:1.3;font-weight:600;margin:8px 0 14px;text-wrap:pretty}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);transform-origin:left;transition:transform .25s linear}
+.an{display:flex;align-items:center;width:100%;min-height:52px;margin-top:8px;padding:9px 16px;text-align:left;line-height:1.3;border-radius:17px;border:1px solid var(--line);background:rgba(255,240,215,.08);font-weight:500}
+.an.r{background:rgba(110,200,140,.24);border-color:var(--good)}
+.an.w{background:rgba(220,70,60,.24);border-color:var(--bad)}
+.an.o{opacity:.32}
+.fact{margin-top:14px}.fact b{display:block;font-size:19px}
+.rank{list-style:none;margin:14px 0 0;padding:0}
+.rank li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.rank li b{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gifts{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.gifts button{flex:1;max-width:130px;border:0;background:none;padding:0}
+.gifts svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.gifts button:not(:disabled) svg{animation:bob 2.6s ease-in-out infinite}
+.gifts button:nth-child(2) svg{animation-delay:-.9s}.gifts button:nth-child(3) svg{animation-delay:-1.7s}
+@keyframes bob{50%{transform:translateY(-6px) rotate(1.5deg)}}
+.gifts .lid{transition:transform .8s var(--e),opacity .8s;transform-origin:50% 40%}
+.gifts .open .lid{transform:translateY(-46px) rotate(-16deg);opacity:0}
+.gifts :disabled:not(.open){opacity:.3}
+.prize{margin-top:14px;padding:16px;border-radius:20px;text-align:center;background:rgba(255,203,107,.16);border:1px solid var(--gold);font-size:22px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.side #panel:not(.bare){left:auto;right:32px;transform:none;bottom:50%;translate:0 50%;width:440px}
+.rot #panel:not(.bare){background:rgba(17,17,34,.9)}
+.short #panel:not(.bare){right:12px;width:54%;padding:14px 16px;border-radius:24px;max-height:calc(var(--H) - 20px)}
+.short:not(.solo) #top{right:calc(54% + 20px)}
+.short #top{top:10px;gap:6px}
+.short #panel.bare{bottom:0;padding-block:10px}
+.short #panel h1{font-size:46px}.short .lead{margin:6px auto 10px;max-width:none}
+.short .go{min-height:48px;margin-top:10px;font-size:17px;border-radius:17px}
+.short .ans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.short .an{margin:0;padding:8px 12px;min-height:50px;font-size:15px}
+.short .qt{font-size:18px;margin:4px 0 10px}.short .fact{margin-top:10px}.short .fact b{font-size:17px}
+.short .bare .go,.short .bare .alt{max-width:320px;margin-inline:auto}
+.short .gifts button{max-width:84px}
+</style>
+<main id="panel" aria-live="polite"></main>
+</div>
+
+<script>
+{
+// nivå|kategori|fråga|rätt|fel|fel|fel|fakta
+const CAT={E:'Julevangeliet',B:'Bibeln',M:'Moseböckerna',H:'Domare och kungar',S:'Psalmer och vishet',R:'Profeterna',A:'Apostlarna och breven',J:'Jesu liv',O:'Jesu ord',P:'Påsken'};
+const RAW=`
+1|E|Vad hette Jesu mamma?|Maria|Marta|Sara|Ester|Ängeln Gabriel berättade för Maria att hon skulle få en son.
+1|E|I vilken stad föddes Jesus?|Betlehem|Nasaret|Jerusalem|Jeriko|Betlehem kallas också Davids stad.
+1|E|Vad låg det nyfödda Jesusbarnet i?|En krubba|En säng av guld|En båt|En ryggsäck|En krubba är en låda som djuren äter ur.
+1|E|Vad lyste på himlen och ledde de vise männen?|En stjärna|En regnbåge|En fackla|Solen|Stjärnan stannade över platsen där barnet var.
+1|E|Vad hette Marias man?|Josef|Petrus|Noa|Goliat|Josef kom från Davids släkt.
+1|E|Vilka vaktade sina djur ute på natten när Jesus föddes?|Herdarna|Fiskarna|Soldaterna|Kungarna|Herdarna var de första som fick höra nyheten.
+1|E|Vem berättade för herdarna att Jesus var född?|En ängel|En kung|En häst|En soldat|Sedan fylldes himlen av änglar som sjöng.
+1|E|Vilka djur brukar man säga att herdarna vaktade?|Får|Grisar|Pingviner|Höns|En herde är någon som tar hand om får.
+1|E|Varför lades Jesus i en krubba?|Det fanns ingen plats i gästrummet|Det var för varmt ute|Krubban var av guld|Josef tappade vaggan|Så står det i Lukas 2.
+1|E|Vilka kom från Östern med gåvor till Jesus?|De vise männen|Lärjungarna|Romarna|Bagarna|De följde stjärnan hela vägen.
+1|E|Vilken av de vise männens gåvor glänser?|Guldet|Rökelsen|Myrran|Filten|De gav guld, rökelse och myrra.
+1|E|Vad sa ängeln först till herdarna?|Var inte rädda|Spring härifrån|Var tysta|Gå och lägg er|Ängeln kom med en stor glädje för hela folket.
+1|E|Vad firar kristna på julen?|Att Jesus föddes|Att Noa byggde arken|Att det snöar|Att året tar slut|Julen är Jesu födelsefest.
+1|B|Vem byggde en stor ark?|Noa|Mose|Jona|Adam|Noa tog med sig djur av alla slag.
+1|B|Vem besegrade jätten Goliat?|David|Simson|Josef|Daniel|David hade bara en slunga och några stenar.
+1|B|Vem hamnade i magen på en stor fisk?|Jona|Noa|Petrus|Paulus|Jona var i fisken i tre dagar och tre nätter.
+1|B|Vad hette den första mannen i Bibeln?|Adam|Abraham|Aron|Alexander|Adam och Eva bodde i Edens trädgård.
+1|B|Vad hette den första kvinnan i Bibeln?|Eva|Maria|Rut|Lucia|Eva betyder ungefär liv.
+1|B|Vem kastades i en grop med lejon?|Daniel|David|Jakob|Lukas|Lejonen gjorde honom ingenting.
+1|B|Vad satte Gud på himlen efter den stora floden?|En regnbåge|En raket|En lykta|En flagga|Regnbågen är ett tecken på Guds löfte.
+1|J|Hur många lärjungar valde Jesus ut som sina närmaste?|12|3|50|100|De kallas de tolv apostlarna.
+1|J|Vad gick Jesus på när lärjungarna satt i båten?|Vattnet|Molnen|Taket|Isen|Petrus försökte också, men blev rädd och började sjunka.
+1|B|Vilket djur lurade Eva i trädgården?|Ormen|Katten|Björnen|Åsnan|Berättelsen finns i Första Moseboken.
+1|B|Var låg Mose när han var bebis?|I en korg i vassen|I en krubba|I en bur|På ett moln|Faraos dotter hittade honom.
+1|J|Jesus mättade tusentals med bröd och vad mer?|Fisk|Köttbullar|Pannkakor|Glass|Fem bröd och två fiskar räckte till alla.
+1|B|Hur många budord fick Mose av Gud?|Tio|Två|Femtio|Hundra|De var skrivna på två stentavlor.
+1|B|På hur många dagar skapade Gud världen, innan han vilade?|Sex|En|Hundra|Tjugo|På den sjunde dagen vilade Gud.
+1|B|Vad delade sig så att Mose och folket kunde gå över?|Havet|En skog|Ett hus|En tårta|Folket gick torrskodda på havets botten.
+1|J|Vad gjorde Jesus med stormen på sjön?|Han stillade den|Han sprang från den|Han målade den|Han somnade i den|Han sa åt vinden och vågorna att tystna, och det blev lugnt.
+1|J|Vilka ville Jesus att lärjungarna skulle släppa fram till honom?|Barnen|Kungarna|Soldaterna|De rika|Jesus sa att Guds rike tillhör sådana som barnen.
+1|J|Vad kallas de tolv som följde Jesus?|Lärjungar|Riddare|Herdar|Profeter|De gick med Jesus och lärde sig av honom.
+1|J|Vad jobbade Petrus med innan han följde Jesus?|Han var fiskare|Han var bagare|Han var kung|Han var läkare|Jesus sa att han skulle bli en människofiskare.
+1|J|Vilket djur red Jesus på in i Jerusalem?|En åsna|En kamel|En häst|En elefant|Vi minns det på palmsöndagen.
+1|J|Vad viftade folket med när Jesus kom till Jerusalem?|Palmkvistar|Flaggor|Mössor|Svärd|Folket ropade Hosianna.
+1|J|Vad gjorde Jesus med den blinde Bartimeus?|Han gav honom synen|Han gav honom guld|Han gav honom en båt|Han gick förbi|Bartimeus ropade högt tills Jesus stannade.
+1|J|Vad tvättade Jesus på sina lärjungar?|Fötterna|Håret|Kläderna|Öronen|Han visade att vi ska tjäna varandra.
+1|J|Vem är Jesu far i himlen?|Gud|Abraham|Mose|David|Därför kallas Jesus Guds son.
+1|O|Vad letade herden efter i Jesu liknelse?|Ett får som gått vilse|En borttappad sko|En skatt|Ett hus|Han lämnade 99 får för att hitta det enda som var borta.
+1|O|Vad byggde den kloke mannen sitt hus på?|Berg|Sand|Vatten|Snö|När stormen kom stod huset kvar.
+1|O|Vad ska vi göra mot våra fiender, enligt Jesus?|Älska dem|Skratta åt dem|Glömma dem|Springa från dem|Jesus sa också att vi ska be för dem.
+1|O|Vem hjälpte den skadade mannen vid vägen i Jesu berättelse?|En samarier|En kung|En romare|En fiskare|Berättelsen kallas Den barmhärtige samariern.
+1|O|Vad sa Jesus att han är för världen?|Ljuset|Månen|Vinden|Regnet|Jesus sa att den som följer honom inte ska vandra i mörkret.
+1|P|Vad dog Jesus på?|Ett kors|Ett skepp|Ett berg av guld|En tron|Därför är korset en viktig symbol för kristna.
+1|P|Vad hände på påskdagen?|Jesus uppstod|Jesus föddes|Jesus döptes|Noa byggde arken|Graven var tom när kvinnorna kom dit.
+1|P|Vad låg framför Jesu grav?|En stor sten|En båt|Ett träd|En matta|Stenen var bortrullad på påskdagens morgon.
+1|P|Vad åt Jesus och lärjungarna vid den sista måltiden?|Bröd|Tårta|Gröt|Korv|Jesus delade brödet och vinet med dem.
+1|P|Hur många dagar efter sin död uppstod Jesus?|På tredje dagen|På tionde dagen|Efter ett år|Samma kväll|Han dog på långfredagen och uppstod på påskdagen.
+1|B|Vem fick en vacker mantel av sin pappa?|Josef|Goliat|Noa|Jona|Hans bröder blev avundsjuka.
+1|B|Vad var Simson känd för?|Sin styrka|Sin sång|Sin mat|Sin båt|Hans styrka hörde ihop med hans långa hår.
+1|B|Vad brann utan att brinna upp när Gud talade till Mose?|En buske|Ett hus|En båt|En hatt|Mose fick ta av sig skorna, för marken var helig.
+2|E|Vad hette ängeln som kom till Maria?|Gabriel|Mikael|Rafael|Uriel|Gabriel kom även till Sakarias i templet.
+2|E|Vilka tre gåvor gav de vise männen?|Guld, rökelse och myrra|Guld, silver och brons|Vin, bröd och olja|Rökelse, siden och salt|Berättelsen finns i Matteus 2.
+2|E|Vilken kejsare befallde att alla skulle skattskrivas?|Augustus|Nero|Claudius|Konstantin|Det är därför Lukas berättelse börjar med honom.
+2|E|Vilken kung kände sig hotad av Jesusbarnet?|Herodes|Saul|Salomo|Nebukadnessar|Herodes bad de vise männen att avslöja var barnet fanns.
+2|E|Vart flydde Maria, Josef och Jesus?|Till Egypten|Till Grekland|Till Rom|Till Babylon|Josef varnades av en ängel i en dröm.
+2|E|I vilken stad bodde Maria när ängeln kom?|Nasaret|Betlehem|Kana|Jeriko|Nasaret ligger i Galileen.
+2|E|I vilket evangelium finns berättelsen om herdarna?|Lukas|Markus|Matteus|Johannes|Det klassiska julevangeliet är Lukas 2:1–20.
+2|E|I vilket evangelium finns de vise männen?|Matteus|Lukas|Markus|Johannes|Bara Matteus berättar om stjärnan och de vise männen.
+2|E|Varför reste Maria och Josef till Betlehem?|För att skattskrivas|För att gifta sig|För att köpa ett hus|För att fira påsk|Josef hörde till Davids släkt och måste till Davids stad.
+2|E|Vad hette Marias släkting som också väntade barn?|Elisabet|Hanna|Marta|Rebecka|Barnet sparkade till av glädje när Maria kom på besök.
+2|E|Vad betyder namnet Immanuel?|Gud med oss|Fredens furste|Himlens ljus|Den utvalde|Namnet kommer från profeten Jesaja.
+2|E|Vad betyder namnet Jesus?|Herren räddar|Guds lamm|Den vise|Ljuset|Det är samma namn som hebreiskans Josua.
+2|E|Vilket tecken fick herdarna att leta efter?|Ett lindat barn i en krubba|En brinnande buske|En vit duva|En port med röd färg|De skyndade sig in till Betlehem och fann allt som ängeln sagt.
+2|B|Hur många böcker har Nya testamentet?|27|12|39|66|Fyra evangelier, Apostlagärningarna, 21 brev och Uppenbarelseboken.
+2|B|Vilken är Bibelns sista bok?|Uppenbarelseboken|Malaki|Romarbrevet|Apostlagärningarna|Den sägs vara skriven på ön Patmos.
+2|J|Vem döpte Jesus?|Johannes döparen|Petrus|Andreas|Paulus|Johannes var son till Elisabet, Marias släkting.
+2|J|I vilken flod döptes Jesus?|Jordan|Nilen|Eufrat|Tigris|Jordan rinner ut i Döda havet.
+2|J|Vad förvandlade Jesus vatten till vid bröllopet i Kana?|Vin|Mjölk|Olja|Honung|Det är Jesu första under i Johannesevangeliet.
+2|P|Vem förnekade Jesus tre gånger?|Petrus|Judas|Tomas|Johannes|Sedan gol tuppen.
+2|P|Vem förrådde Jesus?|Judas Iskariot|Pontius Pilatus|Tomas|Barabbas|Han fick 30 silvermynt.
+2|B|Vem såldes av sina bröder och hamnade i Egypten?|Josef|Benjamin|Mose|Isak|Han hade fått en vacker mantel av sin far.
+2|B|Vilken kung var känd för sin vishet?|Salomo|Saul|Ahab|Herodes|Salomo byggde det första templet i Jerusalem.
+2|B|Vilket yrke hade Josef, Marias man?|Snickare|Fiskare|Tullindrivare|Herde|Ordet i grundtexten kan också betyda byggnadsarbetare.
+2|J|Vem klättrade upp i ett träd för att få se Jesus?|Sackeus|Nikodemus|Lasarus|Bartimeus|Han var tullindrivare och kort till växten.
+2|B|På vilket berg fick Mose budorden?|Sinai|Ararat|Karmel|Olivberget|Berget kallas också Horeb.
+2|B|Vem har fått sitt namn på flest brev i Nya testamentet?|Paulus|Petrus|Jakob|Johannes|Tretton brev bär Paulus namn.
+2|P|I vilken trädgård greps Jesus?|Getsemane|Eden|Golgata|Betania|Getsemane ligger vid Olivberget.
+2|B|Vem var Abrahams hustru?|Sara|Lea|Rakel|Rut|Hon fick sonen Isak på gamla dagar.
+2|B|Vad firar kyrkan på pingsten?|Att den helige Ande kom|Att Jesus döptes|Att arken strandade|Att Maria föddes|Pingsten kallas ibland kyrkans födelsedag.
+2|J|Hur gammal var Jesus när han blev kvar i templet i Jerusalem?|12 år|5 år|18 år|30 år|Maria och Josef letade efter honom i tre dagar.
+2|J|Hur länge fastade Jesus i öknen?|40 dagar|7 dagar|12 dagar|100 dagar|Där frestades han av djävulen.
+2|J|Vem uppväckte Jesus från de döda i Betania?|Lasarus|Stefanus|Nikodemus|Bartimeus|Lasarus hade legat fyra dagar i graven.
+2|J|Vad hette Lasarus två systrar?|Marta och Maria|Lea och Rakel|Hanna och Elisabet|Rut och Noomi|Marta ordnade med maten medan Maria lyssnade på Jesus.
+2|J|Vad kom ner över Jesus när han döptes?|Anden som en duva|En eld|En regnbåge|En stjärna|En röst från himlen kallade honom min älskade son.
+2|J|Hur mycket mat fanns när Jesus mättade fem tusen?|Fem bröd och två fiskar|Tolv bröd och en fisk|Tre bröd och tre fiskar|Sju bröd och ett lamm|Efteråt blev det tolv korgar över.
+2|J|Vilken lärjunge försökte gå till Jesus på vattnet?|Petrus|Johannes|Andreas|Filippus|Han började sjunka, men Jesus grep tag i honom.
+2|J|Vad gjorde Jesus med dem som köpte och sålde i templet?|Han drev ut dem|Han köpte duvor av dem|Han döpte dem|Han bjöd dem på mat|Han sa att templet ska vara ett bönens hus.
+2|J|Vilken sjö utspelar sig många av berättelserna om Jesus vid?|Gennesaret|Döda havet|Röda havet|Siljan|Den kallas också Galileiska sjön.
+2|J|Vad hette Petrus bror, som också var lärjunge?|Andreas|Jakob|Tomas|Matteus|Bröderna var fiskare.
+2|J|Vad arbetade Matteus med innan han följde Jesus?|Tullindrivare|Fiskare|Snickare|Herde|Jesus såg honom vid tullen och sa: Följ mig.
+2|O|Vad säger Jesus i den gyllene regeln?|Gör mot andra som du vill att de gör mot dig|Arbeta sex dagar och vila den sjunde|Ge bort allt du äger|Tala bara när du blir tillfrågad|Den finns i Matteus 7:12.
+2|O|Vad bad den förlorade sonen sin far om?|Sin del av arvet|En båt|En hustru|En ny mantel|När han kom hem igen sprang fadern emot honom.
+2|O|Vad liknade Jesus himmelriket vid, som är litet men växer sig stort?|Ett senapskorn|Ett sandkorn|En vattendroppe|En snöflinga|Det blir till slut ett träd där fåglarna bygger bo.
+2|O|Vad heter bönen som Jesus lärde sina lärjungar?|Vår Fader|Gud som haver|Välsignelsen|Magnificat|Den finns hos både Matteus och Lukas.
+2|O|Vad kallas Jesu tal som börjar med saligprisningarna?|Bergspredikan|Avskedstalet|Tempeltalet|Sjöpredikan|Det finns i Matteus 5–7.
+2|O|Vilket bud kallade Jesus det största?|Att älska Gud|Att inte stjäla|Att vila på sabbaten|Att hedra sina föräldrar|Det andra är att älska sin nästa som sig själv.
+2|O|Vilken herde kallar Jesus sig själv?|Den gode herden|Den gamle herden|Den starke herden|Den ende herden|Den gode herden ger sitt liv för fåren.
+2|O|Hur ofta ska man förlåta, enligt Jesu svar till Petrus?|Om och om igen, utan att räkna|En enda gång|Tre gånger|Sju gånger och sedan aldrig mer|Petrus föreslog sju gånger, men Jesus svarade med ett mycket större tal.
+2|P|Vilken romersk ståthållare dömde Jesus till döden?|Pontius Pilatus|Quirinius|Felix|Festus|Han tvättade sina händer inför folket.
+2|P|Vem frigavs i stället för Jesus?|Barabbas|Barnabas|Bartimeus|Silas|Folket fick välja en fånge som skulle släppas.
+2|P|Vad hade Jesus på huvudet vid korsfästelsen?|En törnekrona|En guldkrona|En hjälm|En lagerkrans|Soldaterna satte den på honom för att håna honom.
+2|P|Vad firar kyrkan på skärtorsdagen?|Den sista måltiden|Uppståndelsen|Jesu dop|Intåget i Jerusalem|Det var då Jesus instiftade nattvarden.
+2|P|Vilken lärjunge tvivlade tills han fick se Jesu sår?|Tomas|Andreas|Filippus|Jakob|Han sa sedan: Min Herre och min Gud.
+2|P|Vad hände 40 dagar efter påsk, enligt Apostlagärningarna?|Jesus togs upp till himlen|Jesus döptes|Petrus fängslades|Templet föll|Dagen kallas Kristi himmelsfärdsdag.
+3|E|Vem styrde i Syrien vid skattskrivningen, enligt Lukas?|Quirinius|Pilatus|Festus|Felix|Han nämns i Lukas 2:2.
+3|E|Vad hette den gamle mannen som tog Jesus i famnen i templet?|Simeon|Sakarias|Kaifas|Nikodemus|Han hade lovats att få se Messias innan han dog.
+3|E|Vad hette profetissan som mötte Jesusbarnet i templet?|Hanna|Debora|Mirjam|Hulda|Hon var 84 år och lämnade aldrig templet.
+3|E|Vilken profet pekade ut Betlehem som Messias födelseort?|Mika|Jona|Hosea|Amos|Orden finns i Mika 5 och citeras i Matteus 2.
+3|E|Hur många vise män var det, enligt Bibeln?|Antalet nämns inte|Tre|Fyra|Tolv|Vi säger tre eftersom gåvorna var tre.
+3|E|Vad hette Johannes döparens far?|Sakarias|Simeon|Eli|Sebedeus|Han var präst i templet.
+3|E|Vad kallas Marias lovsång?|Magnificat|Benedictus|Te Deum|Kyrie|Namnet är det första ordet i den latinska texten.
+3|E|Vad hände med Sakarias när han inte trodde på ängeln?|Han blev stum|Han blev blind|Han somnade|Han blev lam|Han fick tillbaka talet när sonen fått namnet Johannes.
+3|E|Vad heter de tre vise männen enligt traditionen?|Caspar, Melchior och Balthasar|Sem, Ham och Jafet|Shadrak, Meshak och Abed-Nego|Petrus, Jakob och Johannes|Namnen står inte i Bibeln utan kom senare.
+3|E|Vad brukar namnet Betlehem översättas med?|Brödhuset|Davids borg|Fårens äng|Fridens stad|Bet betyder hus och lechem betyder bröd.
+3|E|Vilket evangelium börjar med orden om att Ordet fanns i begynnelsen?|Johannes|Markus|Lukas|Matteus|Texten läses ofta på juldagen.
+3|E|Vilken dag efter födelsen fick Jesus sitt namn, enligt Lukas?|Den åttonde|Den första|Den tredje|Den fyrtionde|Den åttonde dagen efter juldagen är nyårsdagen.
+3|B|Hur många böcker har Gamla testamentet i den protestantiska Bibeln?|39|27|46|52|Tillsammans med Nya testamentet blir det 66.
+3|B|Vilket är det kortaste evangeliet?|Markus|Matteus|Lukas|Johannes|Det brukar också räknas som det äldsta.
+3|B|Vilken stad var Paulus på väg till när han blev omvänd?|Damaskus|Antiokia|Korint|Efesos|Ett starkt ljus slog honom till marken.
+3|B|Vem valdes till apostel i stället för Judas?|Mattias|Barnabas|Silas|Timoteus|Valet gjordes genom lottkastning.
+3|B|Vem var Israels förste kung?|Saul|David|Salomo|Samuel|Han smordes av profeten Samuel.
+3|B|Vad hette Josefs yngste bror?|Benjamin|Juda|Ruben|Levi|Deras mor hette Rakel.
+3|B|Vem blev äldst av alla i Bibeln?|Metushela|Noa|Abraham|Adam|Han blev 969 år enligt Första Moseboken.
+3|B|I vilka berg strandade Noas ark?|Ararats berg|Libanons berg|Sinai|Karmel|Namnet Ararat syftar på området Urartu.
+3|B|På vilket språk skrevs Nya testamentet?|Grekiska|Latin|Hebreiska|Arabiska|Gamla testamentet är främst skrivet på hebreiska.
+3|B|Från vilket land kom Rut?|Moab|Egypten|Edom|Persien|Rut blev kung Davids farfars mor.
+3|B|Vad hette Moses bror?|Aron|Josua|Kaleb|Jetro|Aron förde ofta Moses talan.
+3|B|Vem skrev Apostlagärningarna enligt traditionen?|Lukas|Paulus|Petrus|Markus|Den är en fortsättning på Lukasevangeliet.
+3|J|Vad betyder ordet Kristus?|Den smorde|Den uppståndne|Den helige|Den sände|Det är den grekiska motsvarigheten till Messias.
+3|J|Vilka tre lärjungar var med på förklaringsberget?|Petrus, Jakob och Johannes|Andreas, Filippus och Tomas|Petrus, Judas och Matteus|Jakob, Simon och Taddeus|De såg Jesus ansikte lysa som solen.
+3|J|Vilka två visade sig med Jesus på förklaringsberget?|Mose och Elia|Abraham och Isak|David och Salomo|Jesaja och Jeremia|De brukar sägas stå för lagen och profeterna.
+3|J|Vem kom till Jesus om natten för att samtala?|Nikodemus|Kaifas|Gamaliel|Sackeus|Jesus talade med honom om att bli född på nytt.
+3|J|Vid vems brunn mötte Jesus den samariska kvinnan?|Jakobs|Abrahams|Davids|Isaks|Jesus talade där om det levande vattnet.
+3|J|Vad hette synagogföreståndaren vars dotter Jesus uppväckte?|Jairus|Cornelius|Nikodemus|Malkus|Flickan var tolv år.
+3|J|Vad kallade Jesus bröderna Jakob och Johannes?|Åskans söner|Klipporna|Människofiskarna|Ljusets barn|Tillnamnet Boanerges finns i Markus 3:17.
+3|J|I vilken stad bodde Jesus under sin verksamhet i Galileen?|Kapernaum|Betsaida|Tiberias|Kana|Matteus kallar den hans egen stad.
+3|J|Vad betyder namnet Petrus?|Klippan|Fiskaren|Den trogne|Lejonet|Jesus sa att han skulle bygga sin kyrka på klippan.
+3|O|Hur många av de tio jungfrurna i Jesu liknelse var kloka?|Fem|Tre|Sju|Nio|De kloka hade tagit med extra olja till sina lampor.
+3|O|I vilket evangelium finns liknelsen om den barmhärtige samariern?|Lukas|Matteus|Markus|Johannes|Lukas är ensam om att berätta den.
+3|O|Mellan vilka städer reste mannen som blev rånad i liknelsen?|Jerusalem och Jeriko|Nasaret och Kana|Betlehem och Hebron|Damaskus och Tyrus|Vägen gick brant ner genom öknen.
+3|O|I vilket evangelium säger Jesus att han är vägen, sanningen och livet?|Johannes|Matteus|Markus|Lukas|Orden finns i Johannes 14:6.
+3|O|Vad heter den fattige mannen i liknelsen om den rike mannen?|Lasarus|Bartimeus|Simon|Onesimus|Han låg vid den rikes port och bars sedan till Abraham.
+3|O|Vilken psalm i Psaltaren citerar Jesus på korset när han känner sig övergiven?|Psalm 22|Psalm 23|Psalm 51|Psalm 121|Psalmen börjar i förtvivlan men slutar i lovsång.
+3|P|Vem tvingades bära Jesu kors?|Simon från Kyrene|Josef från Arimatea|Nikodemus|Barabbas|Kyrene låg i dagens Libyen.
+3|P|Vem lade Jesus i sin egen klippgrav?|Josef från Arimatea|Simon från Kyrene|Lasarus|Sackeus|Han bad Pilatus om att få ta hand om kroppen.
+3|P|Vad betyder Golgata?|Dödskalleplatsen|Korsets kulle|Sorgens berg|Den stora stenen|Namnet förklaras i flera av evangelierna.
+3|P|Till vilken by gick de två lärjungarna som mötte den uppståndne?|Emmaus|Betania|Betfage|Kana|De kände igen Jesus när han bröt brödet.
+3|P|Vem mötte först den uppståndne Jesus, enligt Johannes?|Maria Magdalena|Petrus|Tomas|Jesu mor Maria|Hon trodde först att han var trädgårdsvakten.
+3|P|Vem var överstepräst när Jesus dömdes?|Kaifas|Aron|Sakarias|Eli|Han var svärson till Hannas.
+3|P|Vad hette tjänaren som fick örat avhugget i Getsemane?|Malkus|Rufus|Kleopas|Onesimus|Lukas berättar att Jesus läkte honom.
+3|B|Vilken profet skrev om den lidande tjänaren, som kristna ser som Jesus?|Jesaja|Jona|Haggaj|Nahum|Det mest kända stycket är Jesaja 53.
+3|B|Vilken är Bibelns kortaste bok i Gamla testamentet?|Obadja|Rut|Jona|Haggaj|Den har bara ett kapitel.
+1|M|Vad skapade Gud den allra första dagen?|Ljuset|Djuren|Haven|Träden|Gud sa: Ljus, bli till! Och ljuset blev till.
+1|M|Vad hette trädgården där Adam och Eva bodde?|Eden|Getsemane|Kana|Sinai|Där fanns alla slags träd med god frukt.
+1|M|Vad åt Adam och Eva fast de inte fick?|Frukt från ett träd|Fisk från havet|Honung från en bikupa|Bröd från ett tempel|Sedan fick de lämna trädgården.
+1|M|Vad hette Adam och Evas två första söner?|Kain och Abel|Jakob och Esau|David och Jonatan|Petrus och Andreas|Kain odlade jorden och Abel var herde.
+1|M|Vilken fågel kom till Noa med ett olivblad?|En duva|En örn|En uggla|En höna|Då förstod Noa att vattnet hade sjunkit.
+1|M|Hur länge regnade det när Noa var i arken?|40 dagar och nätter|En eftermiddag|Tre dagar|Tio år|Sedan stod vattnet kvar länge innan marken blev torr.
+1|M|Vad byggde människorna i Babel?|Ett högt torn|En stor båt|En lång bro|Ett palats av is|Gud blandade ihop språken så att de inte förstod varandra.
+1|M|Vem lovade Gud lika många ättlingar som stjärnorna?|Abraham|Goliat|Jona|Farao|Abraham och Sara fick sonen Isak när de var mycket gamla.
+1|M|Vad hette Isaks tvillingsöner?|Jakob och Esau|Kain och Abel|Mose och Aron|Petrus och Paulus|Esau var hårig och tyckte om att jaga.
+1|M|Vad såg Jakob i sin dröm?|En stege upp till himlen|En sjungande fisk|Ett brinnande skepp|En kung av sten|Guds änglar gick upp och ner på den.
+1|M|Hur många söner hade Jakob?|Tolv|Två|Fem|Trettio|Från dem kom Israels tolv stammar.
+1|M|Vad kallades kungen i Egypten?|Farao|Kejsare|Herodes|Tsar|Mose bad honom att släppa folket fritt.
+1|M|Vilka små djur fyllde husen i Egypten som en av plågorna?|Grodor|Katter|Igelkottar|Ekorrar|De hoppade till och med upp i sängarna.
+1|M|Vad fick folket att äta i öknen, från himlen?|Manna|Pannkakor|Äpplen|Ost|Det smakade som kakor med honung.
+1|M|Vad gjorde folket av guld när Mose var på berget?|En kalv|En båt|En krona|En stjärna|Mose blev så arg att han krossade stentavlorna.
+1|M|Vilket djur började prata med Bileam?|Hans åsna|Hans katt|En fisk|En kamel|Åsnan hade sett en ängel på vägen.
+1|H|Vad hände med Jerikos murar?|De föll|De målades röda|De växte|De smälte|Folket gick runt staden i sju dagar.
+1|H|Vem ledde folket in i det utlovade landet efter Mose?|Josua|Noa|Jona|Petrus|Gud sa till Josua att vara modig och stark.
+1|H|Vad arbetade David med när han var ung?|Han var herde|Han var fiskare|Han var bagare|Han var smed|Han skyddade fåren mot både lejon och björn.
+1|H|Vad träffade Goliat i pannan?|En sten|En pil|En snöboll|Ett äpple|David slungade iväg den med sin slunga.
+1|H|Vilken pojke hörde Gud ropa hans namn på natten?|Samuel|Simson|Goliat|Isak|Först trodde han att det var prästen Eli som ropade.
+1|H|Vilka fåglar kom med mat till profeten Elia?|Korpar|Duvor|Måsar|Svanar|De kom med bröd och kött vid bäcken Kerit.
+1|H|Vad syntes när Elia togs upp till himlen?|En vagn av eld|En båt av guld|En stor fisk|En stege av trä|Han for upp i en stormvind.
+1|H|Vad bad kung Salomo Gud om?|Vishet|Guld|En större armé|Ett nytt slott|Gud blev glad och gav honom rikedom också.
+1|H|Vad blev Ester i Persien?|Drottning|Fiskare|Soldat|Präst|Hon var modig och räddade sitt folk.
+1|S|Vad är Herren i den kända Psalm 23?|Min herde|Min kung|Min båt|Min bror|Psalmen talar om gröna ängar och lugna vatten.
+1|S|Vad finns i Psaltaren?|Sånger och böner|Kartor|Recept|Brev från Paulus|Många av psalmerna förknippas med David.
+1|S|Vilket litet djur är flitigt enligt Ordspråksboken?|Myran|Snigeln|Musen|Fjärilen|Den late uppmanas att lära av myran.
+1|S|Vem förlorade nästan allt men höll fast vid Gud?|Job|Goliat|Farao|Herodes|Till slut fick han dubbelt så mycket som förut.
+1|R|Till vilken stad skickade Gud Jona?|Nineve|Betlehem|Rom|Nasaret|Jona ville inte dit och flydde med en båt.
+1|R|Varför kastades Daniel till lejonen?|Han bad till Gud|Han stal bröd|Han sprang för fort|Han sov för länge|Daniel fortsatte att be fast det var förbjudet.
+1|R|Vad gjorde ängeln med lejonen i gropen hos Daniel?|Stängde deras gap|Gav dem fisk|Släppte ut dem|Klippte deras man|Daniel hade inte en enda skråma på morgonen.
+1|R|Vilket djur ska bo med lammet i Jesajas fredsrike?|Vargen|Hajen|Ormen|Älgen|Där ska inget ont hända längre.
+1|A|Vad syntes över lärjungarna på pingstdagen?|Tungor av eld|Snöflingor|Regnbågar|Kronor av guld|De började tala på andra språk.
+1|A|Vem hjälpte Petrus ut ur fängelset?|En ängel|En soldat|En åsna|En kung|Kedjorna föll av och porten öppnades av sig själv.
+1|A|Vad hände med skeppet som Paulus åkte med mot Rom?|Det gick på grund i en storm|Det blev uppätet av en val|Det flög iväg|Det brann upp i hamnen|Alla ombord klarade sig i land på Malta.
+1|A|Vad högg Paulus i handen på Malta?|En orm|En hund|En krabba|En papegoja|Han skakade av den och klarade sig oskadd.
+1|A|Vad är störst av tro, hopp och kärlek?|Kärleken|Tron|Hoppet|Alla är lika stora|Det skriver Paulus i Första Korintierbrevet 13.
+1|A|Vad skickade Paulus till de kristna i olika städer?|Brev|Blommor|Kameler|Tavlor|Flera av dem finns i Nya testamentet.
+1|A|Vad ska Gud torka bort enligt Uppenbarelseboken?|Alla tårar|Allt damm|Alla stjärnor|All färg|Där ska varken död eller sorg finnas mer.
+1|B|Vilka två delar består Bibeln av?|Gamla och Nya testamentet|Första och andra kapitlet|Stora och lilla boken|Sommar- och vinterdelen|Gamla testamentet är den längsta delen.
+2|M|Vad hette Noas tre söner?|Sem, Ham och Jafet|Kain, Abel och Set|Ruben, Simon och Levi|Petrus, Jakob och Johannes|De och deras hustrur följde med i arken.
+2|M|Från vilken stad kom Abrahams familj?|Ur|Babel|Nineve|Jeriko|Ur låg i nuvarande Irak.
+2|M|Vad hette Abrahams brorson?|Lot|Laban|Esau|Ismael|Lot slog sig ner i Sodom.
+2|M|Vad förvandlades Lots hustru till?|En saltstod|En sten|Ett träd|En duva|Hon såg sig om när de flydde från Sodom.
+2|M|Vem var Ismaels mor?|Hagar|Sara|Rebecka|Lea|Hon var Saras egyptiska slavinna.
+2|M|Vem blev Isaks hustru?|Rebecka|Rakel|Lea|Mirjam|Hon gav vatten åt Abrahams tjänare och hans kameler.
+2|M|Vad sålde Esau sin förstfödslorätt för?|En skål linssoppa|Trettio silvermynt|En åker|Ett får|Han kom hungrig hem från jakten.
+2|M|Vilket nytt namn fick Jakob av Gud?|Israel|Abraham|Juda|Josua|Han fick det efter en brottningskamp en hel natt.
+2|M|Vem lurade Jakob att först gifta sig med Lea?|Laban|Esau|Lot|Potifar|Jakob fick arbeta sju år till för Rakel.
+2|M|Vem köpte Josef som slav i Egypten?|Potifar|Farao|Laban|Jetro|Potifar var hövding för faraos livvakt.
+2|M|Vad betydde de sju magra korna i faraos dröm?|Sju år av svält|Sju fientliga härar|Sju döttrar|Sju dagar av regn|Josef tydde drömmen och lät samla säd i förväg.
+2|M|Hur många plågor drabbade Egypten?|Tio|Sju|Tolv|Tre|Först blev vattnet i Nilen blod.
+2|M|Hur länge vandrade Israels folk i öknen?|40 år|7 år|12 år|100 år|Nästan ingen av dem som lämnat Egypten som vuxna kom fram.
+2|M|Vad hette Moses syster?|Mirjam|Sippora|Debora|Hanna|Hon ledde kvinnorna i sång och dans efter räddningen vid havet.
+2|M|Vad förvarades i förbundsarken?|Stentavlorna med budorden|Noas verktyg|Davids krona|Faraos guld|Arken stod i det allra heligaste.
+2|M|Vilken judisk högtid påminner om uttåget ur Egypten?|Påsken|Pingsten|Försoningsdagen|Purim|Folket åt osyrat bröd för att de hade bråttom.
+2|H|Vem gömde de israelitiska spejarna i Jeriko?|Rahab|Rut|Delila|Ester|Hon nämns också i Jesu släkttavla hos Matteus.
+2|H|Vilken kvinna var domare i Israel?|Debora|Mirjam|Ester|Bat-Seba|Hon satt under en palm och dömde folket.
+2|H|Vem vann över midjaniterna med bara 300 män?|Gideon|Simson|Josua|Saul|De hade horn, krukor och facklor.
+2|H|Vem lockade ur Simson hemligheten med hans styrka?|Delila|Isebel|Jael|Rakel|Filisteerna betalade henne med silver.
+2|H|Vad hette Ruts svärmor?|Noomi|Orpa|Hanna|Rebecka|Rut lovade att följa henne vart hon än gick.
+2|H|Vem gifte sig Rut med i Betlehem?|Boas|Obed|Elkana|Ishai|Hon hade plockat ax på hans åker.
+2|H|Vad hette Samuels mor?|Hanna|Sara|Peninna|Elisabet|Hon hade bett Gud om ett barn i helgedomen i Shilo.
+2|H|Vem var Davids bäste vän?|Jonatan|Goliat|Joab|Natan|Han var son till kung Saul.
+2|H|Vem var Davids far?|Ishai|Saul|Boas|Samuel|I äldre översättningar heter han Isai.
+2|H|Vem var kung Salomos mor?|Bat-Seba|Mikal|Abigail|Hanna|Hon hade tidigare varit gift med Uria.
+2|H|Vilken drottning reste långt för att pröva Salomos vishet?|Drottningen av Saba|Drottning Ester|Drottning Isebel|Drottningen av Egypten|Hon kom med kameler, kryddor, guld och ädelstenar.
+2|H|Vem utmanade Baals profeter på berget Karmel?|Elia|Elisha|Jesaja|Samuel|Eld från himlen tände Elias offer.
+2|H|Vem tog över som profet efter Elia?|Elisha|Jeremia|Natan|Amos|Han tog upp Elias mantel.
+2|H|Vem ledde arbetet med att bygga upp Jerusalems mur igen?|Nehemja|Esra|Salomo|Daniel|Han hade varit munskänk hos perserkungen.
+2|S|Hur många psalmer finns i Psaltaren?|150|100|66|250|Den är uppdelad i fem böcker.
+2|S|Vilken bok säger att allting har sin tid?|Predikaren|Job|Höga visan|Klagovisorna|En tid för födelse, en tid för död.
+2|S|Vilken bok i Bibeln är en samling kärleksdikter?|Höga visan|Klagovisorna|Predikaren|Rut|Den kallas också Sångernas sång.
+2|S|Vilken kung förknippas mest med Ordspråksboken?|Salomo|David|Saul|Hiskia|Salomo sägs ha diktat tretusen ordspråk.
+2|S|Vad är vishetens början enligt Ordspråksboken?|Att frukta Herren|Att läsa många böcker|Att bli gammal|Att vara tyst|Med gudsfruktan menas vördnad för Gud.
+2|R|Vilken profet såg en dal full av torra ben?|Hesekiel|Jesaja|Amos|Jona|Benen fick kött, hud och liv igen.
+2|R|Vem tolkade skriften på väggen hos kung Belshassar?|Daniel|Josef|Jeremia|Hesekiel|Samma natt blev kungen dödad.
+2|R|Vilken kung lät kasta Daniels tre vänner i ugnen?|Nebukadnessar|Herodes|Farao|Koresh|De hade vägrat att tillbe hans gyllene staty.
+2|R|Vad gjorde folket i Nineve när Jona predikade?|De ångrade sig|De skrattade åt honom|De kastade honom i havet|De flydde från staden|Gud skonade staden, och det gjorde Jona arg.
+2|R|Vilken profet berättade om Immanuel?|Jesaja|Jona|Hosea|Malaki|Orden finns i Jesaja 7 och citeras i Matteus 1.
+2|R|Vilken är Gamla testamentets sista bok i våra biblar?|Malaki|Sakarja|Daniel|Psaltaren|Den talar om att Elia ska komma.
+2|A|Vem blev stenad till döds i Apostlagärningarna?|Stefanus|Silas|Filippus|Barnabas|Saulus, som blev Paulus, stod och såg på.
+2|A|Vem följde med Paulus på hans första missionsresa?|Barnabas|Lukas|Timoteus|Stefanus|De började på Cypern.
+2|A|Vad gjorde Paulus och Silas i fängelset i Filippi?|Bad och sjöng|Grävde en tunnel|Skrev evangelier|Mutade vakten|Då kom en jordbävning och alla dörrar öppnades.
+2|A|Vad handlade Lydia med?|Purpurtyger|Kryddor|Fisk|Krukor|Hon och hela hennes hushåll döptes i Filippi.
+2|A|Vad är tron i Guds vapenrustning?|En sköld|Ett svärd|En hjälm|Ett bälte|Bilden finns i Efesierbrevet 6.
+2|A|Vilken av Andens frukter nämns först?|Kärlek|Tålamod|Glädje|Godhet|Listan finns i Galaterbrevet 5.
+2|A|Till hur många församlingar riktas breven i Uppenbarelseboken?|Sju|Tre|Tolv|Tio|De låg alla i nuvarande Turkiet.
+2|A|På vilken ö fick Johannes sina syner i Uppenbarelseboken?|Patmos|Kreta|Malta|Cypern|Ön ligger i Egeiska havet.
+2|A|Vilken stad kommer ner från himlen i Uppenbarelseboken?|Det nya Jerusalem|Det nya Babylon|Det nya Rom|Det nya Betlehem|Den har tolv portar, var och en av en pärla.
+3|M|Vad hette Adam och Evas son som föddes efter Abels död?|Set|Henok|Lamek|Jafet|Jesu släkttavla hos Lukas går via honom.
+3|M|Vem levde med Gud och togs bort utan att det står att han dog?|Henok|Metushela|Set|Noa|Han var far till Metushela.
+3|M|Vem var både kung i Salem och präst?|Melkisedek|Abimelek|Jetro|Poti-Fera|Han välsignade Abraham med bröd och vin.
+3|M|Till vilket land gick Abraham för att offra Isak?|Moria|Moab|Midjan|Goshen|Till slut offrades en bagge i stället.
+3|M|Vid vilken flod brottades Jakob en hel natt?|Jabbok|Jordan|Arnon|Kishon|Han haltade efteråt.
+3|M|Vad hette Jakobs dotter?|Dina|Tamar|Bilha|Silpa|Hennes mor var Lea.
+3|M|Vad hette Josefs två söner?|Efraim och Manasse|Peres och Serach|Gershom och Elieser|Nadab och Abihu|Jakob gav den yngste den främsta välsignelsen.
+3|M|Vad hette Moses hustru?|Sippora|Mirjam|Asenat|Rebecka|Hon kom från Midjan.
+3|M|Vad hette Moses svärfar?|Jetro|Laban|Amram|Kaleb|Han rådde Mose att dela på domarsysslan.
+3|M|Vilka två spejare litade på att Gud skulle ge folket landet?|Josua och Kaleb|Aron och Hur|Mose och Aron|Eldad och Medad|De var de enda av sin generation som fick komma in.
+3|M|Från vilket berg fick Mose se det utlovade landet?|Nebo|Sinai|Karmel|Hermon|Han dog där i Moabs land.
+3|M|Vilken stam fick ansvar för tjänsten i helgedomen?|Levi|Juda|Benjamin|Ruben|Både Mose och Aron hörde till stammen.
+3|M|Vilken Mosebok kallas Leviticus på latin?|Tredje Moseboken|Första Moseboken|Andra Moseboken|Femte Moseboken|Den handlar mycket om offer och helighet.
+3|H|Vem dödade härföraren Sisera med en tältplugg?|Jael|Debora|Delila|Rahab|Han hade gömt sig i hennes tält.
+3|H|Vilken domare gav ett löfte som drabbade hans egen dotter?|Jefta|Gideon|Ehud|Simson|Berättelsen finns i Domarboken 11.
+3|H|Hos vilken präst växte Samuel upp?|Eli|Sadok|Aron|Ebjatar|Elis egna söner missbrukade sitt ämbete.
+3|H|Var bodde kvinnan som Saul sökte upp för att tala med den döde Samuel?|En-Dor|Betel|Gilgal|Shilo|Dagen efter dog Saul i strid.
+3|H|Från vilken stad kom Goliat?|Gat|Gaza|Ashdod|Ekron|Den var en av filisteernas fem städer.
+3|H|Vilken son gjorde uppror mot kung David?|Absalom|Salomo|Natan|Jonatan|Han fastnade med huvudet i ett träd.
+3|H|Vilken profet konfronterade David med liknelsen om det enda lammet?|Natan|Gad|Samuel|Elia|David insåg då sin skuld mot Uria.
+3|H|I vilken stad var David kung före Jerusalem?|Hebron|Betlehem|Sikem|Jeriko|Där regerade han över Juda i sju och ett halvt år.
+3|H|Vem blev nordrikets förste kung när riket delades?|Jerobeam|Rehabeam|Omri|Jehu|Han ställde upp guldkalvar i Betel och Dan.
+3|H|Vilken drottning lät döda Herrens profeter och hotade Elia?|Isebel|Atalja|Bat-Seba|Mikal|Hon var dotter till kungen av Sidon.
+3|H|Vilken arameisk härförare blev botad från spetälska av Elisha?|Naaman|Hasael|Sisera|Ben-Hadad|Han fick doppa sig sju gånger i Jordan.
+3|H|Under vilken kung hittade man lagboken i templet?|Josia|Hiskia|Manasse|Ahas|Josia blev kung redan som åttaåring.
+3|H|Vilket rike erövrade nordriket Israel?|Assyrien|Babylonien|Persien|Egypten|Huvudstaden Samaria föll omkring år 722 f.Kr.
+3|H|Vilken perserkung lät judarna återvända till Jerusalem?|Koresh|Darejavesh|Ahasveros|Belshassar|Han kallas också Kyros. Hans påbud inleder Esras bok.
+3|H|Vem ville utrota judarna i Esters bok?|Haman|Mordokaj|Memukan|Naaman|Han hängdes på pålen som han rest åt Mordokaj.
+3|S|Vilken är den längsta psalmen i Psaltaren?|Psalm 119|Psalm 23|Psalm 51|Psalm 150|Den har 176 verser och följer det hebreiska alfabetet.
+3|S|Vilken är den kortaste psalmen i Psaltaren?|Psalm 117|Psalm 1|Psalm 100|Psalm 134|Den har bara två verser.
+3|S|I vilket land bodde Job?|Us|Edom|Moab|Midjan|Så börjar boken: I landet Us levde en man som hette Job.
+3|S|Vem anges som författare till Psalm 90?|Mose|David|Salomo|Asaf|Den kallas en bön av gudsmannen Mose.
+3|S|Hur beskriver Predikaren allting i bokens inledning?|Förgängligt|Heligt|Evigt|Rättvist|Äldre översättningar säger fåfänglighet.
+3|R|Vilken profet kallas ibland den gråtande profeten?|Jeremia|Jesaja|Hosea|Haggaj|Han fick uppleva Jerusalems fall.
+3|R|Vem skrev ner Jeremias ord på en bokrulle?|Baruk|Esra|Gehasi|Hananja|Kungen brände rullen, men den skrevs om.
+3|R|Vilken profet gifte sig med Gomer?|Hosea|Amos|Joel|Mika|Äktenskapet blev en bild av Gud och hans otrogna folk.
+3|R|Vilken profet var herde från Tekoa?|Amos|Hosea|Nahum|Obadja|Han krävde att rätten skulle flöda fram som vatten.
+3|R|Vilken profet citerade Petrus i sitt tal på pingstdagen?|Joel|Jesaja|Mika|Malaki|Texten handlar om att Anden ska utgjutas över alla.
+3|R|Vart försökte Jona fly?|Till Tarshish|Till Tyrus|Till Damaskus|Till Babel|Han gick ombord på ett skepp i Jafo.
+3|R|Vilka väsen med sex vingar såg Jesaja i templet?|Serafer|Keruber|Ärkeänglar|Örnar|De ropade helig, helig, helig till varandra.
+3|R|Vilket namn fick Daniel i Babel?|Belteshassar|Belshassar|Shadrak|Nebusaradan|Hans tre vänner fick också nya namn.
+3|R|Vilken profet skrev om en kung som kommer ridande på en åsna?|Sakarja|Haggaj|Sefanja|Habackuk|Matteus knyter orden till Jesu intåg i Jerusalem.
+3|A|Vem somnade och föll ut genom fönstret när Paulus talade?|Eutychus|Tychikus|Demas|Trofimus|Han satt på tredje våningen men fick livet tillbaka.
+3|A|Vad hette den romerske officeren som döptes i Petrus närvaro?|Cornelius|Julius|Lysias|Publius|Han bodde i Caesarea.
+3|A|I vilken stad började lärjungarna kallas kristna?|Antiokia|Jerusalem|Rom|Efesos|Det står i Apostlagärningarna 11:26.
+3|A|I vilken stad talade Paulus på Areopagen?|Aten|Korint|Rom|Filippi|Han utgick från ett altare åt en okänd gud.
+3|A|I vilken stad föddes Paulus?|Tarsus|Damaskus|Jerusalem|Antiokia|Staden låg i Kilikien, i nuvarande Turkiet.
+3|A|Vilket hantverk försörjde sig Paulus på?|Tältmakare|Snickare|Krukmakare|Silversmed|Han arbetade ihop med Aquila och Priscilla i Korint.
+3|A|Vem var Paulus lärare i Jerusalem?|Gamaliel|Nikodemus|Kaifas|Ananias|Han rådde rådet att låta apostlarna vara i fred.
+3|A|Till vem skrev Paulus om slaven Onesimus?|Filemon|Titus|Timoteus|Gaius|Brevet är Paulus kortaste i Nya testamentet.
+3|A|Vilket brev har det kända kapitlet om kärleken?|Första Korintierbrevet|Romarbrevet|Galaterbrevet|Efesierbrevet|Det är kapitel 13, som ofta läses vid vigslar.
+3|A|Vad handlar det kända elfte kapitlet i Hebreerbrevet om?|Tron|Kärleken|Dopet|Domen|Där räknas Abel, Noa, Abraham och många andra upp.
+3|A|Vem väckte Tabita till liv i Joppe?|Petrus|Paulus|Filippus|Johannes|Hon var känd för kläderna som hon sydde åt änkorna.
+3|A|I vilken stad blev det upplopp för gudinnan Artemis skull?|Efesos|Korint|Aten|Tessalonike|Silversmeden Demetrius var rädd att förlora sina inkomster.
+3|A|Vilken ängel strider mot draken i Uppenbarelseboken?|Mikael|Gabriel|Rafael|Uriel|Draken och hans änglar störtas ner på jorden.
+3|A|Vad betyder det att Gud kallas Alfa och Omega?|Början och slutet|Ljus och mörker|Himmel och jord|Fader och Son|Det är den första och sista bokstaven i det grekiska alfabetet.
+`;
+const VER=4;
+let QV=7;for(let i=0;i<RAW.length;i++)QV=(QV*31+RAW.charCodeAt(i))|0;
+const Q=RAW.trim().split('\n').map(l=>{const a=l.split('|');return{lv:+a[0],cat:a[1],q:a[2],a:a.slice(3,7),f:a[7]}});
+window.__Q=Q;
+const COL=['#ffc45e','#d8455a','#6fb98a','#8cc8f0','#f3ead8','#e08a4f','#b58ad0','#4f8f9c'];
+const LV=['','Barn','Ungdom','Vuxen'];
+const $=s=>document.querySelector(s),P=$('#panel');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('betlehem-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('betlehem-'+k,JSON.stringify(v))}catch{}}};
+const shuf=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S=store.get('set',null)||{players:[{name:'',lv:3},{name:'',lv:3}],rounds:6,time:0,prizes:['Får öppna första julklappen','Slipper diska ikväll','Får sista chokladbiten']};
+S.phase='home';
+let seen=store.get('seen2',[]),sound=store.get('sound',true),timer=0;
+const scene=(m,...a)=>window.Scene?.[m]?.(...a);
+const save=()=>store.set('set',{players:S.players.map(p=>({name:p.name,lv:p.lv})),rounds:S.rounds,time:S.time,prizes:S.prizes});
+const keep=()=>{if(S.phase==='win')store.set('game',null);else if(S.phase!=='home'&&S.phase!=='setup')store.set('game',S)};
+
+// ---------- vändning ----------
+const app=$('#app');let rot=store.get('rot',false);
+function layout(){const iw=innerWidth,ih=innerHeight,up=ih>=iw,on=rot&&up,w=on?ih:iw,h=on?iw:ih,land=w>h*1.15&&w>=560;
+  app.classList.toggle('rot',on);app.style.width=on?w+'px':'';app.style.height=on?h+'px':'';app.style.setProperty('--H',h+'px');
+  app.classList.toggle('short',land&&h<560);app.classList.toggle('side',land&&(h<560||w>=900));
+  $('#turn').hidden=!up||iw>700;window.Lay={w,h,rot:on,side:app.classList.contains('side')};dispatchEvent(new Event('lay'))}
+addEventListener('resize',layout);$('#turn').onclick=()=>{rot=!rot;store.set('rot',rot);layout()};layout();
+
+// ---------- ljud ----------
+let ac,mg,mus=0,next=0,step=0;
+const N={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const TUNE='G1.5 A.5 G1 E3|G1.5 A.5 G1 E3|d2 d1 B3|c2 c1 G3|A2 A1 c1.5 B.5 A1|G1.5 A.5 G1 E3|A2 A1 c1.5 B.5 A1|G1.5 A.5 G1 E3|d2 d1 f1.5 d.5 B1|c3 e3|c1.5 G.5 E1 G1.5 F.5 D1|C6'.split('|');
+const CH=['CEG','CEG','GBD','CEG','FAC','CEG','FAC','CEG','GBD','CEG','GCE','CEG'];
+const fr=(n,o)=>261.63*2**(N[n.toUpperCase()]/12+o);
+function tone(f,t,d,v,type='sine'){if(!ac||!sound)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mg);o.start(t);o.stop(t+d+.05)}
+function bell(f,t,v){tone(f,t,2.4,v);tone(f*3,t,.7,v*.22);tone(f*5.4,t,.25,v*.1)}
+function audio(){if(!ac){try{ac=new(window.AudioContext||webkitAudioContext)()}catch{return}
+  mg=ac.createGain();mg.gain.value=.6;const d=ac.createDelay(1),f=ac.createGain();d.delayTime.value=.31;f.gain.value=.3;mg.connect(ac.destination);mg.connect(d);d.connect(f);f.connect(d);f.connect(ac.destination);next=ac.currentTime+.3;
+  mus=setInterval(()=>{if(!sound||document.hidden){next=Math.max(next,ac.currentTime+.2);return}if(next-ac.currentTime>1)return;const b=.46,bar=step%12;let t=Math.max(next,ac.currentTime+.05),t0=t;
+    for(const n of TUNE[bar].split(' ')){const l=n[0]===n[0].toLowerCase();bell(fr(n[0],l?2:1),t,.075);t+=+n.slice(1)*b}
+    [...CH[bar]].forEach((n,i)=>{tone(fr(n,-1),t0+i*b,2.2,.035,'triangle');tone(fr(n,-1),t0+(3+i)*b,2.2,.028,'triangle')});next=t0+6*b;step++},300)}
+  ac.resume?.()}
+const sfx={ok(){const t=ac?.currentTime;['C','E','G','C'].forEach((n,i)=>bell(fr(n,i>2?3:2),t+i*.09,.13))},no(){const t=ac?.currentTime;tone(196,t,.5,.13,'triangle');tone(155.6,t+.17,.8,.13,'triangle')},win(){const t=ac?.currentTime;for(let i=0;i<14;i++)bell(fr('CEGB'[i%4],1+(i>>2)),t+i*.11,.1)}};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const sndUI=()=>{$('#wav').style.opacity=sound?1:0;$('#snd').setAttribute('aria-pressed',sound)};
+$('#snd').onclick=()=>{sound=!sound;store.set('sound',sound);audio();if(mg)mg.gain.value=sound?.6:0;sndUI()};sndUI();
+
+// ---------- spel ----------
+const cur=()=>S.players[S.order[S.t]];
+const starRound=()=>!S.duel&&S.r===S.rounds-1;
+const names=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' och '+l.at(-1);
+function start(){
+  S.players=S.players.filter(p=>p.name.trim()).map((p,i)=>({name:p.name.trim(),lv:p.lv,c:i,score:0,help:1}));
+  S.prizes=S.prizes.map(x=>x.trim()).filter(Boolean);
+  save();Object.assign(S,{v:QV,r:0,t:0,duel:0,q:null,pick:null,order:S.players.map((_,i)=>i),used:[],opened:null,winners:null});
+  scene('players',S.players);go('pass')}
+function draw(lv){
+  const free=(l,s)=>Q.map((q,i)=>i).filter(i=>Q[i].lv===l&&!S.used.includes(i)&&!(s&&seen.includes(i)));
+  const near={1:[1,2,3],2:[2,1,3],3:[3,2,1]}[lv];
+  let l=free(lv,1);
+  if(!l.length){seen=seen.filter(i=>Q[i].lv!==lv);for(const n of near)if((l=free(n)).length)break}
+  if(!l.length){S.used=[];l=free(lv)}
+  // variera kategori
+  const last=S.used.slice(-2).map(i=>Q[i].cat),v=l.filter(i=>!last.includes(Q[i].cat));if(v.length)l=v;
+  const i=l[Math.random()*l.length|0];S.used.push(i);seen.push(i);store.set('seen2',seen);
+  S.q={i,o:shuf([0,1,2,3]),hide:[],left:S.time}}
+function answer(k){ // 0 = rätt, -1 = tiden slut
+  if(S.phase!=='q')return;clearInterval(timer);S.pick=k;const p=cur(),ok=k===0;
+  if(ok){if(S.duel)S.dscore[S.order[S.t]]++;else p.score+=starRound()?2:1}
+  ok?sfx.ok():sfx.no();buzz(ok?[30,40,30]:120);
+  go('fb',1);scene(ok?'cheer':'miss',S.order[S.t]);if(ok&&!S.duel)scene('move',S.players,maxS())}
+const maxS=()=>S.rounds+1;
+function advance(){
+  S.q=null;S.pick=null;S.t++;
+  if(S.t<S.order.length)return go('pass');
+  S.t=0;
+  if(S.duel){const m=Math.max(...S.order.map(i=>S.dscore[i]));S.order=S.order.filter(i=>S.dscore[i]===m);
+    if(S.order.length===1||S.duel>=5)return win(S.order);S.duel++;return go('pass')}
+  S.r++;
+  if(S.r>=S.rounds){const m=Math.max(...S.players.map(p=>p.score)),w=S.players.map((_,i)=>i).filter(i=>S.players[i].score===m);
+    if(w.length===1||m===0)return win(w);
+    S.duel=1;S.order=w;S.dscore=S.players.map(()=>0);return go('duel')}
+  if(S.r===S.rounds-1||S.r===S.rounds/2)return go('inter');
+  go('pass')}
+function win(w){S.winners=w;S.gifts=shuf(S.prizes.length?[...S.prizes]:['Hela familjens applåder']).slice(0,3);sfx.win();buzz([60,50,60,50,160]);go('win')}
+
+const rank=()=>`<ol class="rank">${S.players.map((p,i)=>[p,i]).sort((a,b)=>(S.winners?.includes(b[1])|0)-(S.winners?.includes(a[1])|0)||b[0].score-a[0].score).map(([p])=>`<li style="--c:${COL[p.c]}"><i class="dot"></i><b>${esc(p.name)}</b><span>${p.score} steg</span></li>`).join('')}</ol>`;
+const GIFT=[['#a3263a','#ffcb6b'],['#2f6b52','#f5e6cc'],['#d9b26a','#8d1f33']];
+const gift=(i)=>{const[a,b]=GIFT[i%3];return`<svg viewBox="0 0 120 124"><path d="M14 52h92v58a8 8 0 01-8 8H22a8 8 0 01-8-8z" fill="${a}"/><path d="M14 52h92v12H14z" opacity=".22"/><path d="M52 52h16v66H52z" fill="${b}"/><g class="lid"><rect x="8" y="34" width="104" height="22" rx="6" fill="${a}"/><rect x="8" y="34" width="104" height="7" rx="3.5" fill="#fff" opacity=".18"/><path d="M52 34h16v22H52z" fill="${b}"/><path d="M60 34C40 34 24 22 34 12s24 6 26 22c2-16 16-32 26-22s-6 22-26 22z" fill="${b}"/><path d="M60 34c-10-2-20-8-17-13s12 2 17 13c5-11 14-18 17-13s-7 11-17 13z" opacity=".25"/></g></svg>`};
+
+const V={
+home(){const g=store.get('game',null);return`<h1>Vägen till Betlehem</h1><p class="lead">Följ stjärnan, svara rätt och bli först fram till stallet.</p>${g?'<button class="go" data-a="resume">Fortsätt spelet</button><button class="alt" data-a="setup">Starta nytt</button>':'<button class="go" data-a="setup">Samla familjen</button>'}<p class="ver">Version ${VER}</p>`},
+setup(){const ready=S.players.filter(p=>p.name.trim()).length>=2;return`<h2>Vilka är med?</h2><p class="sub">Tryck på nivån för att byta. Alla får frågor på sin egen nivå.</p>
+<div style="margin-top:14px">${S.players.map((p,i)=>`<div class="pl" style="--c:${COL[i]}"><i class="dot"></i><input id="n${i}" data-n="${i}" maxlength="14" autocomplete="off" placeholder="Spelare ${i+1}" aria-label="Namn på spelare ${i+1}" value="${esc(p.name)}"><button class="lv" data-a="lv" data-i="${i}" aria-label="Nivå ${LV[p.lv]}, byt">${LV[p.lv]}</button><button class="rm" data-a="rm" data-i="${i}" aria-label="Ta bort spelare ${i+1}" ${S.players.length<3?'disabled style="opacity:.25"':''}>×</button></div>`).join('')}</div>
+${S.players.length<8?'<button class="alt" data-a="add">Lägg till spelare</button>':''}
+<p class="lab">Frågor per person</p><div class="seg">${[4,6,8].map(n=>`<button data-a="rounds" data-i="${n}" class="${S.rounds===n?'on':''}">${n}</button>`).join('')}</div>
+<p class="lab">Betänketid</p><div class="seg">${[[0,'Ingen gräns'],[40,'40 s'],[20,'20 s']].map(([n,t])=>`<button data-a="time" data-i="${n}" class="${S.time===n?'on':''}">${t}</button>`).join('')}</div>
+<p class="lab">Priser i paketen</p><p class="sub" style="margin:-6px 0 10px">Vinnaren väljer ett paket utan att veta vad som finns i.</p>${[0,1,2].map(i=>`<div class="pl"><input id="g${i}" data-g="${i}" maxlength="60" autocomplete="off" placeholder="Pris ${i+1}" aria-label="Pris ${i+1}" value="${esc(S.prizes[i]||'')}"></div>`).join('')}
+<button class="go" id="play" data-a="start" ${ready?'':'disabled'}>Starta vandringen</button>`},
+pass(){const p=cur();return`<p class="meta"><span>${S.duel?'Stjärnduell':starRound()?'Stjärnrundan: två steg':'Fråga '+(S.r+1)+' av '+S.rounds}</span><span>${LV[p.lv]}</span></p><h2 style="margin-top:10px;overflow-wrap:anywhere">Din tur, ${esc(p.name)}</h2><p class="sub">Ta över skärmen och visa frågan när du är redo.</p><button class="go" data-a="show">Visa frågan</button>`},
+q(){const q=Q[S.q.i],p=cur(),fb=S.phase==='fb';return`<div class="meta"><span>${CAT[q.cat]}</span><span>${esc(p.name)}</span></div>${S.time&&!fb?`<div class="bar"><i style="transform:scaleX(${S.q.left/S.time})"></i></div>`:''}<p class="qt">${q.q}</p><div class="ans">${S.q.o.map(k=>`<button class="an ${fb?k===0?'r':k===S.pick?'w':'o':S.q.hide.includes(k)?'o':''}" data-a="ans" data-i="${k}" ${fb||S.q.hide.includes(k)?'disabled':''}>${q.a[k]}</button>`).join('')}</div>${fb?`<div class="fact"><b style="color:var(--${S.pick===0?'good':'bad'})">${S.pick===0?(S.duel?'Rätt!':starRound()?'Rätt! Två steg framåt.':'Rätt! Ett steg framåt.'):S.pick===-1?'Tiden är slut':'Inte den här gången'}</b><p>${q.f}</p></div><button class="go" data-a="next">Fortsätt</button>`:p.help&&!S.q.hide.length?'<button class="alt" data-a="help">Ta bort två fel svar (en gång)</button>':''}`},
+fb(){return V.q()},
+inter(){const st=S.r===S.rounds-1;return`<h2>${st?'Stjärnrundan':'Halvvägs till Betlehem'}</h2><p class="sub">${st?'Sista frågan ger två steg. Allt kan ändras nu.':'Så här långt har ni vandrat.'}</p>${rank()}<button class="go" data-a="pass">Vandra vidare</button>`},
+duel(){return`<h2>Stjärnduell</h2><p class="sub">${esc(names(S.order.map(i=>S.players[i].name)))} kom fram samtidigt. Den som ensam svarar rätt vinner.</p><button class="go" data-a="pass">Starta duellen</button>`},
+win(){const w=S.winners.map(i=>S.players[i].name),o=S.opened;return`<h2 style="font-size:40px;overflow-wrap:anywhere">${esc(names(w))} vann!</h2><p class="sub">${o==null?(S.gifts.length>1?'Välj ett paket.':'Öppna paketet.'):'Grattis och god jul! Priset är'}</p>${o!=null?`<p class="prize">${esc(S.gifts[o])}</p>`:''}<div class="gifts">${S.gifts.map((_,i)=>`<button data-a="open" data-i="${i}" aria-label="Öppna paket ${i+1}" class="${o===i?'open':''}" ${o!=null?'disabled':''}>${gift(i)}</button>`).join('')}</div>${rank()}${o!=null?'<button class="go" data-a="start">Spela igen</button><button class="alt" data-a="setup">Byt spelare och priser</button>':''}`},
+quit(){return`<h2>Avsluta vandringen?</h2><p class="sub">Spelet sparas så att ni kan fortsätta senare.</p><button class="go" data-a="back">Spela vidare</button><button class="alt" data-a="home">Avsluta</button>`}
+};
+function render(still){
+  const f=S.phase;P.classList.toggle('still',!!still);P.classList.toggle('bare',f==='home');app.classList.toggle('solo',f==='home');P.innerHTML=V[f]();
+  const on=!['home','setup'].includes(f);
+  $('#quit').hidden=f==='home'||f==='quit';
+  $('#chips').innerHTML=on&&f!=='win'&&f!=='inter'?S.players.map((p,i)=>`<span class="chip ${S.order[S.t]===i?'now':''}" style="--c:${COL[p.c]}"><i class="dot"></i><b>${esc(p.name)}</b>${p.score}</span>`).join(''):''}
+function view(){const f=S.phase;scene('view',f==='win'?'win':f==='home'||f==='setup'?'home':f==='inter'||f==='duel'?'wide':'walk',f==='win'?S.winners[0]:S.order?.[S.t]??0,S.order&&['pass','q','fb'].includes(f)?cur().name:'')}
+function go(f,still){clearInterval(timer);S.phase=f;render(still);if(!still)P.scrollTop=0;view();if(f!=='quit')keep();
+  if(f==='q'&&S.time)timer=setInterval(()=>{if(document.hidden)return;S.q.left-=.25;const b=P.querySelector('.bar i');if(b)b.style.transform=`scaleX(${Math.max(0,S.q.left/S.time)})`;if(S.q.left<=0)answer(-1)},250);
+  if(f==='fb')P.querySelector('.go').scrollIntoView({block:'nearest'})}
+// spel som sparades med en annan frågelista
+function migrate(){if(S.v===QV||!S.order)return;S.v=QV;S.used=[];if(S.phase==='quit')S.phase=S.was;const f=S.phase;S.q=null;if(f==='q')S.phase='pass';if(f==='fb')advance()}
+const A={
+  setup(){while(S.players.length<2)S.players.push({name:'',lv:3});go('setup')},home(){go('home')},start,
+  resume(){const g=store.get('game',null);if(!g)return;S=g;migrate();scene('players',S.players);scene('move',S.players,maxS());go(S.phase)},
+  add(){S.players.push({name:'',lv:3});render(1);$('#n'+(S.players.length-1)).focus()},
+  rm(i){S.players.splice(i,1);render(1)},lv(i){S.players[i].lv=S.players[i].lv%3+1;render(1)},
+  rounds(i){S.rounds=i;render(1)},time(i){S.time=i;render(1)},
+  pass(){go('pass')},show(){draw(cur().lv);go('q')},ans(i){answer(i)},next:advance,
+  help(){cur().help=0;S.q.hide=shuf([1,2,3]).slice(0,2);render(1);keep()},
+  open(i){S.opened=i;sfx.win();buzz(80);render(1);P.scrollTop=0;scene('cheer',S.winners[0])},
+  back(){const f=S.was;go(f)}
+};
+P.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;audio();A[b.dataset.a](+b.dataset.i)});
+P.addEventListener('input',e=>{const d=e.target.dataset;if(d.n)S.players[d.n].name=e.target.value;if(d.g)S.prizes[d.g]=e.target.value;for(let i=0;i<3;i++)S.prizes[i]??='';$('#play').disabled=S.players.filter(p=>p.name.trim()).length<2;save()});
+P.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.n){e.preventDefault();const n=$('#n'+(+e.target.dataset.n+1));n?n.focus():e.target.blur()}});
+$('#quit').onclick=()=>{if(S.phase==='setup'||S.phase==='win')return go('home');S.was=S.phase;go('quit')};
+window.Game={sync(){if(S.order){scene('players',S.players);scene('move',S.players,maxS())}view()},col:COL};
+const boot=d=>{if(d?.S){S=d.S;migrate()}go(S.phase,0);window.Game.sync()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({S}));
+h?.ready?h.ready(boot):boot(h?.data);
+}
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+
+const cv=document.getElementById('c'),tag=document.getElementById('tag'),panel=document.getElementById('panel');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const sc=new T.Scene();sc.fog=new T.FogExp2('#241a38',.0105);
+const cam=new T.PerspectiveCamera(60,1,.1,900);
+const V3=(x,y,z)=>new T.Vector3(x,y,z);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+
+// himmel
+sc.add(new T.Mesh(new T.SphereGeometry(600,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=p.y;vec3 c=mix(vec3(.20,.065,.075),vec3(.045,.028,.10),smoothstep(-.02,.13,h));c=mix(c,vec3(.006,.011,.042),smoothstep(.08,.42,h));float g=pow(max(dot(p,normalize(vec3(0.,.2,-1.))),0.),14.);c+=vec3(.12,.06,.025)*g;gl_FragColor=vec4(c,1.);}'})));
+function dotTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)}
+const DOT=dotTex();
+const stars=(n,s,o)=>{const a=[];for(let i=0;i<n;i++){const t=rnd()*6.283,y=.03+rnd()*.95,r=Math.sqrt(1-y*y);a.push(Math.cos(t)*r*560,y*560,Math.sin(t)*r*560)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(a,3));const p=new T.Points(g,new T.PointsMaterial({map:DOT,size:s,transparent:true,opacity:o,depthWrite:false,fog:false,color:'#fff3df',blending:T.AdditiveBlending}));sc.add(p);return p};
+stars(900,3.2,.75);const tw=stars(130,7,.9);
+
+// Betlehemsstjärnan
+function starTex(){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.globalCompositeOperation='lighter';
+  const ray=(len,w,rot,a)=>{g.save();g.translate(256,256);g.rotate(rot);const l=g.createLinearGradient(0,0,len,0);l.addColorStop(0,`rgba(255,240,205,${a})`);l.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=l;g.beginPath();g.moveTo(0,-w);g.quadraticCurveTo(len*.12,-w*.25,len,0);g.quadraticCurveTo(len*.12,w*.25,0,w);g.fill();g.restore()};
+  ray(250,13,Math.PI/2,1);ray(175,11,-Math.PI/2,1);ray(165,11,0,1);ray(165,11,Math.PI,1);for(let i=0;i<4;i++)ray(80,8,Math.PI/4+i*Math.PI/2,.8);
+  const r=g.createRadialGradient(256,256,0,256,256,130);r.addColorStop(0,'rgba(255,250,235,1)');r.addColorStop(.12,'rgba(255,225,165,.7)');r.addColorStop(.4,'rgba(255,170,90,.14)');r.addColorStop(1,'rgba(255,150,80,0)');g.fillStyle=r;g.fillRect(0,0,512,512);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+const star=new T.Sprite(new T.SpriteMaterial({map:starTex(),transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending}));star.position.set(0,62,-290);star.scale.setScalar(80);sc.add(star);
+
+// landskap
+const END=-90,px=z=>Math.sin(z*.05)*6*ss(-88,-55,z)*ss(12,-10,z);
+const hgt=(x,z)=>{const d=Math.abs(x-px(z)),n=Math.sin(x*.07+z*.045)*.5+Math.sin(x*.033-z*.08+2)*.5+Math.sin(x*.16+z*.13)*.18;return ss(4,34,d)*(4.2+n*5.5)*(1-.45*ss(-60,-110,z))+Math.sin(x*.7+z*.5)*.07*ss(1.5,5,d)-.12*(1-ss(1.5,4,d))};
+{const g=new T.PlaneGeometry(220,300,150,200);g.rotateX(-Math.PI/2);g.translate(0,0,-95);const p=g.attributes.position,c=[],a=new T.Color('#aab6dc'),b=new T.Color('#6a5348'),k=new T.Color();
+for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=Math.abs(x-px(z));p.setY(i,hgt(x,z));k.copy(b).lerp(a,ss(1.8,4.2,d+Math.sin(z*.9+x)*.5)*(.8+.2*Math.sin(x*.4)*Math.sin(z*.3)));c.push(k.r,k.g,k.b)}
+g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();sc.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true})))}
+sc.add(new T.HemisphereLight('#7d8fd6','#3c2436',1.05));
+const moon=new T.DirectionalLight('#b9c8ff',1.1);moon.position.set(-40,50,20);sc.add(moon);
+const back=new T.DirectionalLight('#ffb877',.9);back.position.set(0,24,-80);sc.add(back);
+
+const lam=(c,o={})=>new T.MeshLambertMaterial({color:c,...o});
+const col=(g,c)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const k=new T.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g};
+const box=(w,h,d,x,y,z,c)=>col(new T.BoxGeometry(w,h,d).translate(x,y,z),c);
+const VC=lam('#fff',{vertexColors:true});
+const mesh=a=>new T.Mesh(mergeGeometries(a),VC);
+const robeG=(k=1)=>new T.LatheGeometry([[.56,0],[.5,.3],[.4,.75],[.35,1.05],[.35,1.2],[.27,1.36],[.12,1.46],[0,1.48]].map(a=>new T.Vector2(a[0]*k,a[1])),18);
+const capeG=()=>new T.LatheGeometry([[.5,.72],[.44,.95],[.4,1.18],[.31,1.38],[.14,1.5]].map(a=>new T.Vector2(...a)),18);
+const winGlow=new T.MeshBasicMaterial({color:'#ffb14d'});
+
+// hus och cypresser
+{const b=[],w=[];const house=(x,z,s)=>{const y=hgt(x,z)-.4,h=s*(.75+rnd()*.6),c=['#8b7470','#7c6970','#94796a'][rnd()*3|0];b.push(box(s,h+.4,s,x,y+h/2,z,c),box(s+.25,.25,s+.25,x,y+h+.25,z,'#c5cbe6'));if(rnd()>.6)b.push(col(new T.SphereGeometry(s*.38,12,8,0,6.29,0,1.57).translate(x,y+h+.3,z),'#a9b2d6'));
+  for(let i=0;i<3;i++)if(rnd()>.3)w.push(new T.PlaneGeometry(.38,.62).translate(x-s*.3+i*s*.3,y+h*(.45+rnd()*.25),z+s/2+.03));
+  w.push(new T.PlaneGeometry(.38,.62).rotateY(x>0?-1.571:1.571).translate(x+(x>0?-1:1)*(s/2+.03),y+h*.55,z))};
+ for(let i=0;i<64;i++){const side=i%2?1:-1,z=-68-rnd()*62,x=side*(11+rnd()*32);house(x,z,2.6+rnd()*2.6)}
+ for(let i=0;i<9;i++)house((i%2?1:-1)*(12+rnd()*8),-8-i*6.5,2.6+rnd()*1.2);
+ sc.add(mesh(b),new T.Mesh(mergeGeometries(w),winGlow));
+ const t=[];for(let i=0;i<90;i++){const z=14-rnd()*125,x=px(z)+(i%2?1:-1)*(6.5+rnd()*24),y=hgt(x,z),h=2.4+rnd()*2.8;for(let k=0;k<3;k++)t.push(col(new T.ConeGeometry(h*(.27-k*.065),h*.48,7).translate(x,y+h*(.3+k*.25),z),k%2?'#2c4a48':'#3d5f5d'));t.push(col(new T.ConeGeometry(h*.09,h*.2,7).translate(x,y+h*.98,z),'#ccd6f2'))}sc.add(mesh(t))}
+
+// stall
+const stable=new T.Group();stable.position.set(0,hgt(0,-99),-99);sc.add(stable);
+{const W='#7a4d31',D='#5a3825',a=[box(8,.2,5.4,0,.05,0,'#a5814e'),box(8,4,.2,0,2,-2.6,D),box(.2,3.6,5,-3.9,1.8,0,W),box(.2,3.6,5,3.9,1.8,0,W)];
+ for(const x of[-3.9,3.9])a.push(box(.34,4,.34,x,2,2.6,'#8f5f3c'));a.push(box(8.6,.34,.34,0,3.9,2.6,'#8f5f3c'));
+ for(const s of[-1,1]){a.push(col(new T.BoxGeometry(5.5,.22,6.6).rotateZ(-s*.5).translate(s*2.3,4.9,0),W));a.push(col(new T.BoxGeometry(5.5,.16,6.7).rotateZ(-s*.5).translate(s*2.35,5.1,0),'#c8d2f0'))}
+ // krubba
+ a.push(box(1.5,.12,.8,0,.62,.9,W),col(new T.BoxGeometry(1.5,.5,.1).rotateX(.35).translate(0,.85,1.35),'#96653f'),col(new T.BoxGeometry(1.5,.5,.1).rotateX(-.35).translate(0,.85,.45),'#96653f'));
+ for(const x of[-.55,.55])a.push(col(new T.BoxGeometry(.1,1,.1).rotateX(.6).translate(x,.4,.9),D),col(new T.BoxGeometry(.1,1,.1).rotateX(-.6).translate(x,.4,.9),D));
+ a.push(col(new T.SphereGeometry(.68,10,6).scale(1,.32,.55).translate(0,.95,.9),'#e2bd68'),col(new T.CapsuleGeometry(.17,.42,4,10).rotateZ(1.57).translate(.08,1.2,.92),'#fff6e6'),col(new T.SphereGeometry(.17,12,10).translate(-.36,1.24,.94),'#e6b48f'));
+ const fig=(x,z,s,robe,hood,rot)=>{const g=[col(robeG(1.1).scale(1,1.1,1),robe),col(capeG().scale(1.04,1.1,1.04),hood),col(new T.SphereGeometry(.27,14,12).translate(0,1.82,.05),'#d9a680'),col(new T.SphereGeometry(.34,14,12,0,6.29,0,1.75).rotateX(-.45).translate(0,1.85,-.04),hood)];return mergeGeometries(g).scale(s,s,s).rotateY(rot).translate(x,.1,z)};
+ a.push(fig(-1.55,.5,1,'#3f66a8','#e9eefb',1),fig(1.6,.4,1.14,'#8a5a3a','#b98a55',-1));
+ stable.add(mesh(a));
+ const halo=new T.Mesh(new T.TorusGeometry(.32,.018,8,32),new T.MeshBasicMaterial({color:'#ffd98a'}));halo.position.set(-.36,1.32,.72);stable.add(halo);
+ const L=new T.PointLight('#ffb055',30,34,1.6);L.position.set(0,2.9,1.7);stable.add(L)}
+
+// får och kameler
+const sheep=(x,z,r)=>{const g=[col(new T.IcosahedronGeometry(.46,1).scale(1.3,1,1).translate(0,.66,0),'#e9e2da'),col(new T.SphereGeometry(.2,10,8).scale(1.25,1,.9).translate(.68,.8,0),'#4a3d40')];for(const a of[-.3,.3])for(const b of[-.18,.18])g.push(box(.1,.45,.1,a,.22,b,'#4a3d40'));const m=mesh(g);m.position.set(x,hgt(x,z),z);m.rotation.y=r;sc.add(m);return m};
+const flock=[[-5.4,-6,.4],[-6.4,-8,2],[5.8,-19,3],[7,-21,1],[-6,-40,.2],[6.3,-55,2.6],[-5.6,-93,.3],[-6.8,-95,1],[6,-94,2.7]].map(a=>sheep(...a));
+{const g=[],B='#8c6a50';const camel=(x,z,s,robe)=>{const y=hgt(x,z),p=[col(new T.SphereGeometry(1,12,10).scale(1.4,.72,.6).translate(0,2.2,0),B),col(new T.SphereGeometry(.52,10,8).scale(1,1.1,.8).translate(-.1,2.9,0),B),col(new T.CapsuleGeometry(.2,1.4,4,8).rotateZ(-.6).translate(1.6,2.8,0),B),col(new T.SphereGeometry(.28,10,8).scale(1.6,.9,.9).translate(2.15,3.5,0),B)];for(const a of[-.85,.85])for(const b of[-.3,.3])p.push(col(new T.CylinderGeometry(.13,.09,2,6).translate(a,1,b),B));
+  p.push(col(new T.ConeGeometry(.55,1.5,10).translate(-.1,3.9,0),robe),col(new T.SphereGeometry(.25,10,8).translate(-.1,4.75,0),'#d9a680'),col(new T.CylinderGeometry(.27,.22,.22,8).translate(-.1,4.98,0),'#ffcb6b'));g.push(mergeGeometries(p).scale(s,s,s).rotateY(1.1).translate(x,y-.1,z))};
+ camel(-13,-47,1,'#8f2638');camel(-14.6,-43,1,'#4c3a7a');camel(-15.6,-38.6,1,'#2f6b52');sc.add(mesh(g))}
+
+// vandrare
+let W=[],goal={mode:'home',i:0};const glow=new T.PointLight('#ffb055',14,13,1.6);sc.add(glow);
+const lane=(i,n)=>V3((i%4-(Math.min(n,4)-1)/2)*1.35+(i>3?.5:0),0,(i>>2)*1.9+(i%2)*.55);
+function pilgrim(c){const g=new T.Group(),robe=new T.Color(c).multiplyScalar(.72);
+ const m=mesh([col(robeG(),robe.clone().multiplyScalar(.7)),col(capeG(),robe),col(new T.SphereGeometry(.23,14,12).translate(0,1.62,-.05),'#dcab86'),col(new T.SphereGeometry(.3,14,12,0,6.29,0,1.9).rotateX(.5).scale(1,1.12,1).translate(0,1.64,.05),robe),col(new T.CylinderGeometry(.025,.025,2,6).translate(.5,1.0,-.2),'#6b4a30'),col(new T.CylinderGeometry(.02,.02,.42,6).rotateZ(1.57).translate(.68,1.95,-.2),'#6b4a30'),col(new T.ConeGeometry(.15,.12,6).translate(.86,1.88,-.2),'#3a2a22'),box(.2,.03,.2,.86,1.55,-.2,'#3a2a22')]);
+ const lamp=new T.Mesh(new T.BoxGeometry(.15,.24,.15),new T.MeshBasicMaterial({color:c}));lamp.position.set(.86,1.7,-.2);
+ const h=new T.Sprite(new T.SpriteMaterial({map:DOT,color:c,transparent:true,opacity:.6,depthWrite:false,blending:T.AdditiveBlending}));h.position.copy(lamp.position);h.scale.setScalar(1.7);
+ g.add(m,lamp,h);g.userData={h,s:0,to:0,bob:rnd()*6};return g}
+
+// snö och gnistor
+const SN=calm?0:520,sn=new Float32Array(SN*3).map((_,i)=>i%3===1?rnd()*18:(rnd()-.5)*34),sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sn,3));
+const snow=new T.Points(sg,new T.PointsMaterial({map:DOT,size:.13,transparent:true,opacity:.75,depthWrite:false,color:'#eef2ff'}));snow.frustumCulled=false;sc.add(snow);
+const SP=140,sp=new Float32Array(SP*3).fill(-999),sv=Array.from({length:SP},()=>V3(0,0,0)),spg=new T.BufferGeometry();spg.setAttribute('position',new T.BufferAttribute(sp,3));
+const spark=new T.Points(spg,new T.PointsMaterial({map:DOT,size:.34,transparent:true,depthWrite:false,color:'#ffcf7a',blending:T.AdditiveBlending}));spark.frustumCulled=false;sc.add(spark);let sl=0,pulse=0;
+
+window.Scene={
+ players(p){W.forEach(w=>sc.remove(w));W=p.map(q=>{const w=pilgrim(Game.col[q.c]);sc.add(w);return w})},
+ move(p,m){p.forEach((q,i)=>W[i]&&(W[i].userData.to=Math.min(1,q.score/m)))},
+ view(mode,i,name){goal={mode,i};tag.textContent=name;tag.style.opacity=name?1:0},
+ cheer(i){const w=W[i];if(!w)return;sl=1;pulse=1;for(let k=0;k<SP;k++){sp.set([w.position.x,w.position.y+1.2,w.position.z],k*3);const a=Math.random()*6.28,r=Math.random()*2.6;sv[k].set(Math.cos(a)*r,2+Math.random()*5,Math.sin(a)*r)}},
+ miss(i){const w=W[i];if(w)w.userData.dim=1}
+};
+const comp=new EffectComposer(R);comp.addPass(new RenderPass(sc,cam));const bloom=new UnrealBloomPass(new T.Vector2(256,256),.55,.6,.62);comp.addPass(bloom);comp.addPass(new OutputPass());
+let w=1,h=1,wide=false;const size=()=>{w=Lay.w;h=Lay.h;wide=Lay.side;const d=Math.min(devicePixelRatio||1,1.6);R.setPixelRatio(d);R.setSize(w,h,false);comp.setPixelRatio(d);comp.setSize(w,h);bloom.resolution.set(w/2,h/2);cam.aspect=w/h;cam.fov=w<h?68:50;cam.updateProjectionMatrix()};size();addEventListener('lay',size);
+let yaw=0,drag=null;cv.onpointerdown=e=>{drag=Lay.rot?e.clientY:e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag!=null){const x=Lay.rot?e.clientY:e.clientX;yaw=Math.max(-.7,Math.min(.7,yaw+(x-drag)*.004));drag=x}};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+
+const cp=V3(0,5,-52),cl=V3(0,8,-120),tp=V3(),tl=V3(),v=V3();let ox=0,oy=0,last=performance.now(),tm=0,first=true;
+function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;return}
+ const dt=Math.min(.05,(now-last)/1000);last=now;tm+=dt;const k=a=>first||calm?1:1-Math.exp(-dt*a),slow=calm?0:tm;
+ W.forEach((g,i)=>{const u=g.userData,win=goal.mode==='win';u.s+=(u.to-u.s)*k(1.3);const o=lane(i,W.length),moving=Math.abs(u.to-u.s)>.004;
+  let z=u.s*END+o.z,x=px(z)+o.x;if(win){const j=i===goal.i?0:i<goal.i?i+1:i;x=i===goal.i?2.75:(j%2?-1:1)*(4.1+(j>>1)*1.1);z=i===goal.i?-94.6:-93.2+(j>>1)*.5;g.position.x+=(x-g.position.x)*k(1.6);g.position.z+=(z-g.position.z)*k(1.6)}else g.position.set(x,0,z);
+  g.position.y=hgt(g.position.x,g.position.z)+(moving&&!calm?Math.abs(Math.sin(tm*8+u.bob))*.13:0);g.rotation.z=calm?0:Math.sin(tm*(moving?8:1.3)+u.bob)*(moving?.05:.015);
+  u.dim=Math.max(0,(u.dim||0)-dt*.35);u.h.material.opacity=(.5+Math.sin(slow*7+u.bob)*.08)*(1-u.dim*.8)});
+ const a=W[goal.i],m=goal.mode;
+ if(m==='walk'&&a){const p=a.position;tp.set(p.x+Math.sin(yaw)*8.4-.5,p.y+2.7,p.z+Math.cos(yaw)*8.4);tl.set(p.x*.8,p.y+2.1,p.z-7);if(tl.z<-88)tl.y+=.6;glow.position.set(p.x+.8,p.y+1.8,p.z+.4);glow.color.set(Game.col[a.userData.c??goal.i]).lerp(new T.Color('#ffb055'),.6)}
+ else if(m==='wide'&&W.length){let z=0;W.forEach(g=>z+=g.position.z/W.length);tp.set(px(z)+Math.sin(yaw)*13,7.5,z+15);tl.set(px(z),4,z-10)}
+ else if(m==='win'){tp.set(Math.sin(yaw+Math.sin(slow*.2)*.16)*13,3.1,-99+13.5);tl.set(0,4.1,-99);glow.position.set(0,2.5,-92)}
+ else{tp.set(Math.sin(slow*.07)*2.4+Math.sin(yaw)*14,4.2,-64);tl.set(0,7.6,-99);glow.position.set(0,-50,0)}
+ if(drag==null)yaw*=1-Math.min(1,dt*1.6);
+ cp.lerp(tp,k(1.5));cl.lerp(tl,k(1.8));cp.y=Math.max(cp.y,hgt(cp.x,cp.z)+1.1);cam.position.copy(cp);cam.lookAt(cl);
+ const r={top:panel.offsetTop,left:panel.offsetLeft,height:panel.offsetHeight},bare=panel.classList.contains('bare'),side=wide&&!bare;
+ const wy=side?0:bare?Math.min(h*.22,r.height/3):Math.min(h*.31,(h-r.top)/2-24),wx=side?(w-r.left)/2:0;oy+=(wy-oy)*k(3);ox+=(wx-ox)*k(3);cam.setViewOffset(w,h,ox,oy,w,h);
+ if(tag.textContent&&a){v.set(a.position.x,a.position.y+2.35,a.position.z).project(cam);tag.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`}
+ pulse*=1-Math.min(1,dt*1.2);const big=m==='win'?1.25:1;star.scale.setScalar(80*big*(1+Math.sin(slow*1.7)*.05+pulse*.5));tw.material.opacity=.65+Math.sin(slow*1.1)*.3;
+ if(SN){for(let i=0;i<SN;i++){const j=i*3;sn[j+1]-=dt*(.7+(i%7)*.09);sn[j]+=Math.sin(tm*.6+i)*dt*.25;if(sn[j+1]<-2)sn[j+1]=16}snow.position.set(cam.position.x,cam.position.y-6,cam.position.z-13);sg.attributes.position.needsUpdate=true}
+ if(sl>0){sl-=dt*.5;for(let i=0;i<SP;i++){sv[i].y-=dt*2.4;sp[i*3]+=sv[i].x*dt;sp[i*3+1]+=sv[i].y*dt;sp[i*3+2]+=sv[i].z*dt}spark.material.opacity=Math.max(0,sl);spg.attributes.position.needsUpdate=true}else spark.material.opacity=0;
+ flock.forEach((s,i)=>s.rotation.x=calm?0:Math.sin(tm*.8+i*2)*.03);
+ comp.render();first=false}
+Game.sync();requestAnimationFrame(frame);cv.classList.add('on');
+</script>
+</body>
+</html>
